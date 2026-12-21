@@ -7,26 +7,28 @@ using DG.Tweening;
 public class BirdMoving : MonoBehaviour
 {
     private bool isMoving = false;
-    public Tilemap tilemap;
+    public Tilemap groundTilemap;
+    public Tilemap WallTilemap;
 
 
     void OnMove(InputValue value)
     {
         if (isMoving == true || value.Get<Vector3>() == new Vector3(0, 0, 0)) return;
 
+        // 이동 위치 계산
         Vector3 input = value.Get<Vector3>();
         Vector3Int offset = Vector3Int.FloorToInt(input);
-        Vector3Int cellPos = tilemap.WorldToCell(gameObject.transform.position + offset);
+        Vector3Int cellPos = groundTilemap.WorldToCell(gameObject.transform.position + offset);
 
-        // 앞의 벽 데이터 가져오기
-        tilemap.GetTile(cellPos);
+        // 이동 위치 벽 데이터 가져오기
+        bool isWall = WallTilemap.HasTile(cellPos);
 
-        if (isMoving == false) // 벽판정 추가 필요
+        if (isMoving == false && isWall == false)
         {
             isMoving = true;
-            Debug.Log(tilemap.GetCellCenterWorld(cellPos));
-            transform.DOMove(tilemap.GetCellCenterWorld(cellPos), 0.08f).SetEase(Ease.InExpo);
-            Debug.Log(tilemap.GetCellCenterWorld(cellPos));
+            Debug.Log(groundTilemap.GetCellCenterWorld(cellPos));
+            transform.DOMove(groundTilemap.GetCellCenterWorld(cellPos), 0.08f).SetEase(Ease.InExpo);
+            Debug.Log(groundTilemap.GetCellCenterWorld(cellPos));
             isMoving = false;
         }
         else

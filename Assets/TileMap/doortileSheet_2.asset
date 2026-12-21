@@ -10,9 +10,9 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 13312, guid: 0000000000000000e000000000000000, type: 0}
-  m_Name: UI_3
+  m_Name: doortileSheet_2
   m_EditorClassIdentifier: UnityEngine.dll::UnityEngine.Tilemaps.Tile
-  m_Sprite: {fileID: -9136572144232859775, guid: db09b94d710094b8e8ef2a89aff13cc6, type: 3}
+  m_Sprite: {fileID: 2846946823309979980, guid: e16d5ed04384f4941a38a46fd7edd6cf, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_Transform:
     e00: 1
