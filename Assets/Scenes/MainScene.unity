@@ -24702,10 +24702,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: -0.112500004
-    y: -0.15
-    width: 0.22500001
-    height: 0.3
+    x: 0.013201321
+    y: 0.3773585
+    width: 1.5841584
+    height: 1.42999
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -24889,6 +24889,8 @@ MonoBehaviour:
   groundTilemap: {fileID: 1927479991}
   WallTilemap: {fileID: 978804483}
   SkyTilemap: {fileID: 1200709049}
+  SpawnPoint: {fileID: 68448187}
+  mailBox: []
   doorTiles:
   - {fileID: 11400000, guid: 21bafe809424c4d3496849360b20abd5, type: 2}
   - {fileID: 11400000, guid: 130dbc74032de4005a8159679f2f0387, type: 2}
@@ -24897,6 +24899,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d4831ec71ef7c4b35bdf444d393478d4, type: 2}
   - {fileID: 11400000, guid: 563865b2f6fca4cf8ba0e3221e9515bc, type: 2}
   - {fileID: 11400000, guid: dfc9216e34a594ccc9d1dd0b962b09b9, type: 2}
+  spawnPoint: []
   camera: {fileID: 1962409915}
   birdState: {fileID: 1989179339}
 --- !u!114 &1989179339
@@ -24912,7 +24915,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BirdStateScript
   moveDirHistory: 
-  moveTurnHistory: 
 --- !u!212 &1989179340
 SpriteRenderer:
   serializedVersion: 3

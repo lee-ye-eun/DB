@@ -9,15 +9,19 @@ using UnityEngine.EventSystems;
 using Unity.VisualScripting;
 using Unity.Collections;
 using System.Collections.Generic;
+using Microsoft.Extensions.DependencyInjection;
+using Unity.Mathematics;
 
 
 public class BirdMoving : MonoBehaviour
 {
+    private int beforeFlyCamera = -1;
     private bool isMoving = false;
 
     public Tilemap groundTilemap;
     public Tilemap WallTilemap;
     public Tilemap SkyTilemap;
+    public Tilemap SpawnPoint;
 
     public List<Tile> doorTiles;
     public List<Tile> wallTiles;
@@ -27,10 +31,19 @@ public class BirdMoving : MonoBehaviour
     public BirdStateScript birdState;
     private CameraMove cameraState;
 
+    public List<Vector3Int> spawnPosition = new List<Vector3Int> {
+    new Vector3Int(-20, 1, 0), new Vector3Int(-9, 1, 0), new Vector3Int(0, -1, 0), new Vector3Int(13, 1, 0), new Vector3Int(22, 1, 0),
+    new Vector3Int(-16, -11, 0), new Vector3Int(-8, -9, 0), new Vector3Int(0, -6, 0), new Vector3Int(10, -10, 0), new Vector3Int(20, -13, 0),
+    new Vector3Int(-16, -18, 0), new Vector3Int(-5, -19, 0), new Vector3Int(0, -19, 0), new Vector3Int(9, -19, 0), new Vector3Int(16, -20, 0),
+    new Vector3Int(-18, -28, 0), new Vector3Int(-9, -27, 0), new Vector3Int(-2, -28, 0), new Vector3Int(9, -28, 0), new Vector3Int(17, -28, 0),
+    new Vector3Int(-18, -37, 0), new Vector3Int(-18, -37, 0), new Vector3Int(-1, -37, 0), new Vector3Int(9, -37, 0), new Vector3Int(19, -37, 0) };
+
     void Start()
     {
         birdState = GetComponent<BirdStateScript>();
         cameraState = camera.GetComponent<CameraMove>();
+
+
     }
 
     void OnMove(InputValue value)
@@ -115,7 +128,7 @@ public class BirdMoving : MonoBehaviour
 
     void chekeFly(Vector3Int nowCellPos, Vector3Int offset)
     {
-        Debug.Log("chekeFly 호출 됨");
+        //Debug.Log("chekeFly 호출 됨");
 
         int lastIndex = birdState.moveDirHistory.Count - 1;
         Vector3Int nextCellPos = nowCellPos + offset;
@@ -126,6 +139,9 @@ public class BirdMoving : MonoBehaviour
         {
             Debug.Log("chekeFly - if문 진입");
             birdState.moveDirHistory.Clear();
+            //날기 전 카메라 위치 저장
+            beforeFlyCamera = cameraState.cameraPosition;
+
 
             while (!WallTilemap.HasTile(nextCellPos))
             {
@@ -195,9 +211,22 @@ public class BirdMoving : MonoBehaviour
         Vector3Int nowCellPos = groundTilemap.WorldToCell(gameObject.transform.position);
         if (SkyTilemap.HasTile(nowCellPos))
         {
-            birdState.moveDirHistory.Clear();
             Debug.Log("당신은 죽었습니다.");
+            birdState.moveDirHistory.Clear();
+
+            // Debug.Log(nowCellPos - spawnPosition[cameraState.cameraPosition]);
+
+            if (beforeFlyCamera >= 0)
+            {
+                gameObject.transform.position = groundTilemap.WorldToCell(spawnPosition[beforeFlyCamera]) + new Vector3(0.5f, -0.5f, 0);
+            }
+            else
+            {
+                gameObject.transform.position = groundTilemap.WorldToCell(spawnPosition[cameraState.cameraPosition]) + new Vector3(0.5f, -0.5f, 0);
+            }
         }
+
+        beforeFlyCamera = -1;
         isMoving = false;
     }
 
