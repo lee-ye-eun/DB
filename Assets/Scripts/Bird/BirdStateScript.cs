@@ -39,6 +39,7 @@ public class BirdStateScript : MonoBehaviour
             && moveDirHistory[lastIndex - 4] == warpRecipe[0][(i + 2) % 4] && moveDirHistory[lastIndex - 5] == warpRecipe[0][(i + 2) % 4]
             && moveDirHistory[lastIndex - 6] == warpRecipe[0][(i + 3) % 4] && moveDirHistory[lastIndex - 7] == warpRecipe[0][(i + 3) % 4])
             {
+                moveDirHistory.Clear();
                 return true;
             }
         }
@@ -50,6 +51,7 @@ public class BirdStateScript : MonoBehaviour
             && moveDirHistory[lastIndex - 4] == warpRecipe[1][(i + 2) % 4] && moveDirHistory[lastIndex - 5] == warpRecipe[1][(i + 2) % 4]
             && moveDirHistory[lastIndex - 6] == warpRecipe[1][(i + 3) % 4] && moveDirHistory[lastIndex - 7] == warpRecipe[1][(i + 3) % 4])
             {
+                moveDirHistory.Clear();
                 return true;
             }
         }
