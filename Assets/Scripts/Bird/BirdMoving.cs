@@ -15,7 +15,19 @@ public class BirdMoving : MonoBehaviour
 
         Vector3Int offset = Vector3Int.FloorToInt(input);
         Vector3Int cellPos = tilemap.WorldToCell(gameObject.transform.position + offset);
+
         tilemap.GetTile(cellPos);
+
+        if ()
+        {
+            isMoving = true;
+            gameObject.transform.position += input;
+        }
+        else
+        {
+
+            //구구구구구
+        }
 
     }
 
