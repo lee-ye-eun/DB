@@ -44,6 +44,7 @@ public class BirdMoving : MonoBehaviour
 
         // 이동 위치 벽 데이터 가져오기
         bool isWall = WallTilemap.HasTile(cellPos);
+        if (isWall == true) birdState.moveDirHistory.Clear();
 
         // 벽 없을 시 이동
         if (isWall != true)
@@ -171,9 +172,15 @@ public class BirdMoving : MonoBehaviour
     void chekeWarp(Vector3Int nowCellPos, Vector3Int offset)
     {
         //Debug.Log("워프체크 호출됨");
-        if (false)
+        if (birdState.CheckWarp())
         {
-            birdState.moveTurnHistory.Clear();
+            birdState.moveDirHistory.Clear();
+            if (!WallTilemap.HasTile(nowCellPos + offset * 4))
+            {
+                gameObject.transform.position += offset * 4;
+                for (int i = 0; i < 4; i++) cameraState.updateCameraState(offset);
+            }
+            moveEnd();
         }
         else
         {
