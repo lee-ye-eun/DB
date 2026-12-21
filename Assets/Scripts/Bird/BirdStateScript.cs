@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Unity.InferenceEngine.Tokenization.Normalizers;
 using UnityEngine;
 
 public class BirdStateScript : MonoBehaviour
@@ -15,5 +16,9 @@ public class BirdStateScript : MonoBehaviour
     public List<moveDirection> moveDirHistory = new List<moveDirection>();
     public List<moveDirection> moveTurnHistory = new List<moveDirection>();
 
+    public void AppendMoveDir(moveDirection direction)
+    {
+        moveDirHistory.Add(direction);
+    }
 
 }
