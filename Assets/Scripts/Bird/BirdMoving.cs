@@ -28,6 +28,7 @@ public class BirdMoving : MonoBehaviour
     public BirdStateScript birdState;
     private CameraMove cameraState;
     private BirdAnimation birdAnimation;
+    private SpriteRenderer birdSprite;
 
     public List<Vector3Int> spawnPosition = new List<Vector3Int> {
     new Vector3Int(-20, 1, 0), new Vector3Int(-9, 1, 0), new Vector3Int(0, -1, 0), new Vector3Int(13, 1, 0), new Vector3Int(22, 1, 0),
@@ -39,13 +40,13 @@ public class BirdMoving : MonoBehaviour
     public AudioClip flyClip;
     public AudioClip teleportClip;
     public AudioClip deadClip;
-    public AudioClip clearClip;
 
     void Start()
     {
         birdState = GetComponent<BirdStateScript>();
         cameraState = camera.GetComponent<CameraMove>();
         birdAnimation = GetComponent<BirdAnimation>();
+        birdSprite = GetComponent<SpriteRenderer>();
     }
 
     void OnMove(InputValue value)
@@ -143,7 +144,7 @@ public class BirdMoving : MonoBehaviour
         int cnt = 0;
 
         // 현재칸 하늘 + 날기 커멘드 => 난다~(벽까지)
-        if (SkyTilemap.HasTile(nowCellPos) && birdState.moveDirHistory.Count >= 3 && birdState.moveDirHistory[lastIndex] == birdState.moveDirHistory[lastIndex - 1] && birdState.moveDirHistory[lastIndex] == birdState.moveDirHistory[lastIndex - 2])
+        if (SkyTilemap.HasTile(nowCellPos) && birdState.moveDirHistory.Count > 2 && birdState.moveDirHistory[lastIndex] == birdState.moveDirHistory[lastIndex - 1] && birdState.moveDirHistory[lastIndex] == birdState.moveDirHistory[lastIndex - 2])
         {
             Debug.Log("chekeFly - if문 진입");
             birdState.moveDirHistory.Clear();
@@ -195,7 +196,7 @@ public class BirdMoving : MonoBehaviour
 
     void clearFly()
     {
-        SoundManager.Instance.PlaySfx(clearClip);
+
     }
 
 
@@ -205,7 +206,6 @@ public class BirdMoving : MonoBehaviour
         //Debug.Log("워프체크 호출됨");
         if (birdState.CheckWarp())
         {
-            beforeFlyCamera = cameraState.cameraPosition;
             birdState.moveDirHistory.Clear();
             if (!WallTilemap.HasTile(Vector3Int.FloorToInt(gameObject.transform.position) + offset * 4))
             {
@@ -213,6 +213,7 @@ public class BirdMoving : MonoBehaviour
                 for (int i = 0; i < 4; i++) cameraState.updateCameraState(offset);
 
                 SoundManager.Instance.PlaySfx(teleportClip);
+                beforeFlyCamera = cameraState.cameraPosition;
             }
             moveEnd();
         }
@@ -233,17 +234,26 @@ public class BirdMoving : MonoBehaviour
             birdState.moveDirHistory.Clear();
             SoundManager.Instance.PlaySfx(deadClip);
 
+            DOVirtual.DelayedCall(0.3f, () =>
+            {
+                Debug.Log("부활까지 0.5초 딜레이");
+                if (beforeFlyCamera > -1)
+                {
+                    cameraState.warpCameraState(spawnPosition[beforeFlyCamera] - nowCellPos);
+                    gameObject.transform.position = groundTilemap.WorldToCell(spawnPosition[beforeFlyCamera]) + new Vector3(0.5f, 0.5f, 0);
+                }
+                else
+                {
+                    cameraState.warpCameraState(spawnPosition[cameraState.cameraPosition] - nowCellPos);
+                    gameObject.transform.position = groundTilemap.WorldToCell(spawnPosition[cameraState.cameraPosition]) + new Vector3(0.5f, 0.5f, 0);
+                }
 
-            if (beforeFlyCamera >= 0)
-            {
-                cameraState.warpCameraState(spawnPosition[beforeFlyCamera] - nowCellPos);
-                gameObject.transform.position = groundTilemap.WorldToCell(spawnPosition[beforeFlyCamera]) + new Vector3(0.5f, 0.5f, 0);
-            }
-            else
-            {
-                cameraState.warpCameraState(spawnPosition[cameraState.cameraPosition] - nowCellPos);
-                gameObject.transform.position = groundTilemap.WorldToCell(spawnPosition[cameraState.cameraPosition]) + new Vector3(0.5f, 0.5f, 0);
-            }
+                birdSprite.DOFade(0f, 0.1f)
+                    .SetLoops(8, LoopType.Yoyo)
+                    .SetEase(Ease.InOutSine)
+                    .OnComplete(() => birdSprite.color = Color.white);
+            });
+
         }
 
         beforeFlyCamera = -1;
