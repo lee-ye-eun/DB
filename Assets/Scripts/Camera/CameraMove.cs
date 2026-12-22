@@ -38,6 +38,15 @@ public class CameraMove : MonoBehaviour
 
     }
 
+    public void warpCameraState(Vector3Int offset)
+    {
+        horizon += offset.x;
+        vertical += offset.y;
+        for (int i = 0; i < 4; i++) {
+            OnMoveCamera();
+        }
+    }
+
     public void OnMoveCamera()
     {
         Debug.Log($"카메라 움직이기 호출  |  horizon: {horizon}, vertical: {vertical}");
@@ -46,13 +55,13 @@ public class CameraMove : MonoBehaviour
             case >= 5:
                 Debug.Log("카메라 오른쪽으로 이동");
                 gameObject.transform.position += new UnityEngine.Vector3(9f, 0, 0);
-                horizon = -4;
+                horizon -= 9;
                 cameraPosition++;
                 break;
             case <= -5:
                 Debug.Log("카메라 왼쪽으로 이동");
                 gameObject.transform.position += new UnityEngine.Vector3(-9f, 0, 0);
-                horizon = 4;
+                horizon += 9;
                 cameraPosition--;
                 break;
         }
@@ -62,13 +71,13 @@ public class CameraMove : MonoBehaviour
             case >= 5:
                 Debug.Log("카메라 위로 이동");
                 gameObject.transform.position += new UnityEngine.Vector3(0, 9f, 0);
-                vertical = -4;
+                vertical -= 9;
                 if (cameraPosition >= 5) cameraPosition -= 5;
                 break;
             case <= -5:
                 Debug.Log("카메라 아래로 이동");
                 gameObject.transform.position += new UnityEngine.Vector3(0, -9f, 0);
-                vertical = 4;
+                vertical += 9;
                 if (cameraPosition <= 19) cameraPosition += 5;
                 break;
         }

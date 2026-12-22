@@ -214,8 +214,8 @@ public class BirdMoving : MonoBehaviour
             Debug.Log("당신은 죽었습니다.");
             birdState.moveDirHistory.Clear();
 
-            // Debug.Log(nowCellPos - spawnPosition[cameraState.cameraPosition]);
-
+            cameraState.warpCameraState(spawnPosition[cameraState.cameraPosition] - nowCellPos + new Vector3Int(0, -1, 0));
+            
             if (beforeFlyCamera >= 0)
             {
                 gameObject.transform.position = groundTilemap.WorldToCell(spawnPosition[beforeFlyCamera]) + new Vector3(0.5f, -0.5f, 0);
