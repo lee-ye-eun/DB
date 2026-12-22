@@ -52,9 +52,15 @@ public class CameraMove : MonoBehaviour
             thisCamera.enabled = true;
         }
 
+
         Debug.Log($"horizon: {horizon}, vertical: {vertical}");
         OnMoveCamera();
 
+    }
+
+    public bool IsClear()
+    {
+        return clearRecipe.Length == positionHistory.Count && horizon == 0 && vertical == 0;
     }
 
     public void warpCameraState(Vector3Int offset)
@@ -74,11 +80,6 @@ public class CameraMove : MonoBehaviour
             return;
         }
         positionHistory.Add(pos);
-
-        if (clearRecipe.Length == positionHistory.Count)
-        {
-            Debug.Log("클리어");
-        }
     }
 
     public void OnMoveCamera()

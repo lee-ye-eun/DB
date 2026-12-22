@@ -192,6 +192,11 @@ public class BirdMoving : MonoBehaviour
         }
     }
 
+    void clearFly()
+    {
+
+    }
+
 
     // 워프 + 해당 칸 벽 아님 =>워프
     void chekeWarp(Vector3Int nowCellPos, Vector3Int offset)
@@ -243,6 +248,11 @@ public class BirdMoving : MonoBehaviour
         beforeFlyCamera = -1;
         isMoving = false;
         birdAnimation.SetFly(false);
+
+        if (cameraState.IsClear())
+        {
+            clearFly();
+        }
     }
 
 
