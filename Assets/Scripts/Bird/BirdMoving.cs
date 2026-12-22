@@ -39,6 +39,7 @@ public class BirdMoving : MonoBehaviour
     public AudioClip flyClip;
     public AudioClip teleportClip;
     public AudioClip deadClip;
+    public AudioClip clearClip;
 
     void Start()
     {
@@ -194,7 +195,7 @@ public class BirdMoving : MonoBehaviour
 
     void clearFly()
     {
-
+        SoundManager.Instance.PlaySfx(clearClip);
     }
 
 

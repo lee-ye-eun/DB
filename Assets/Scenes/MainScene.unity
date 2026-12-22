@@ -30871,10 +30871,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0.23750001
-    y: 0.03333333
-    width: 0.52500004
-    height: 0.93333334
+    x: 0
+    y: 0
+    width: 1
+    height: 1
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -31148,6 +31148,7 @@ MonoBehaviour:
   flyClip: {fileID: 8300000, guid: f2410e699e7003c44874a7b4579ebb1d, type: 3}
   teleportClip: {fileID: 8300000, guid: f7aae52a236ad5044b89c76cb191f64c, type: 3}
   deadClip: {fileID: 8300000, guid: 7efeabcc6ad2d9e498044b747f8be4cf, type: 3}
+  clearClip: {fileID: 8300000, guid: 9f26bce312f7ee748b6eb02dcf9c90fe, type: 3}
 --- !u!114 &1989179339
 MonoBehaviour:
   m_ObjectHideFlags: 0
