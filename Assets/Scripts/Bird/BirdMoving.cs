@@ -31,6 +31,8 @@ public class BirdMoving : MonoBehaviour
     public BirdStateScript birdState;
     private CameraMove cameraState;
 
+    Animator animator;
+
     public List<Vector3Int> spawnPosition = new List<Vector3Int> {
     new Vector3Int(-20, 1, 0), new Vector3Int(-9, 1, 0), new Vector3Int(0, -1, 0), new Vector3Int(13, 1, 0), new Vector3Int(22, 1, 0),
     new Vector3Int(-16, -11, 0), new Vector3Int(-8, -9, 0), new Vector3Int(0, -6, 0), new Vector3Int(10, -10, 0), new Vector3Int(20, -13, 0),
@@ -47,7 +49,7 @@ public class BirdMoving : MonoBehaviour
         birdState = GetComponent<BirdStateScript>();
         cameraState = camera.GetComponent<CameraMove>();
 
-
+        animator = GetComponent<Animator>();
     }
 
     void OnMove(InputValue value)
@@ -69,21 +71,25 @@ public class BirdMoving : MonoBehaviour
             if (offset == new Vector3Int(1, 0, 0))
             {
                 isMoving = true;
+                animator.SetBool("MoveR", true);
                 birdState.AppendMoveDir(BirdStateScript.moveDirection.Right);
             }
             else if (offset == new Vector3Int(-1, 0, 0))
             {
                 isMoving = true;
+                animator.SetBool("MoveL", true);
                 birdState.AppendMoveDir(BirdStateScript.moveDirection.Left);
             }
             else if (offset == new Vector3Int(0, 1, 0))
             {
                 isMoving = true;
+                animator.SetBool("MoveU", true);
                 birdState.AppendMoveDir(BirdStateScript.moveDirection.Up);
             }
             else if (offset == new Vector3Int(0, -1, 0))
             {
                 isMoving = true;
+                animator.SetBool("MoveD", true);
                 birdState.AppendMoveDir(BirdStateScript.moveDirection.Down);
             }
             else
@@ -141,6 +147,7 @@ public class BirdMoving : MonoBehaviour
         // 앞칸 하늘 + 날기 커멘드 => 난다~(벽까지)
         if (SkyTilemap.HasTile(nextCellPos) && birdState.moveDirHistory.Count >= 3 && birdState.moveDirHistory[lastIndex] == birdState.moveDirHistory[lastIndex - 1] && birdState.moveDirHistory[lastIndex] == birdState.moveDirHistory[lastIndex - 2])
         {
+            animator.SetBool("isfly", true);
             Debug.Log("chekeFly - if문 진입");
             birdState.moveDirHistory.Clear();
             //날기 전 카메라 위치 저장
@@ -219,7 +226,7 @@ public class BirdMoving : MonoBehaviour
             birdState.moveDirHistory.Clear();
 
             cameraState.warpCameraState(spawnPosition[cameraState.cameraPosition] - nowCellPos + new Vector3Int(0, -1, 0));
-            
+
             if (beforeFlyCamera >= 0)
             {
                 gameObject.transform.position = groundTilemap.WorldToCell(spawnPosition[beforeFlyCamera]) + new Vector3(0.5f, -0.5f, 0);
@@ -232,6 +239,13 @@ public class BirdMoving : MonoBehaviour
 
         beforeFlyCamera = -1;
         isMoving = false;
+
+        animator.SetBool("MoveD", false);
+        animator.SetBool("MoveU", false);
+        animator.SetBool("MoveL", false);
+        animator.SetBool("MoveR", false);
+        animator.SetBool("isWall", false);
+        animator.SetBool("isfly", false);
     }
 
 

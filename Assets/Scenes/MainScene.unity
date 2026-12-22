@@ -24702,10 +24702,10 @@ Camera:
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
-    x: 0.013201321
-    y: 0.3773585
-    width: 1.5841584
-    height: 1.42999
+    x: 0.024175825
+    y: 0.071428575
+    width: 0.9494506
+    height: 0.8571429
   near clip plane: 0.3
   far clip plane: 1000
   field of view: 60
@@ -24821,6 +24821,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 699e7c8d80a7b4da0b6996fcd4300e73, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraMove
+  cameraPosition: 2
   horizon: 0
   vertical: 0
 --- !u!1 &1989179336
@@ -24837,6 +24838,7 @@ GameObject:
   - component: {fileID: 1989179338}
   - component: {fileID: 1989179342}
   - component: {fileID: 1989179337}
+  - component: {fileID: 1989179343}
   m_Layer: 0
   m_Name: Bird
   m_TagString: Untagged
@@ -24890,7 +24892,6 @@ MonoBehaviour:
   WallTilemap: {fileID: 978804483}
   SkyTilemap: {fileID: 1200709049}
   SpawnPoint: {fileID: 68448187}
-  mailBox: []
   doorTiles:
   - {fileID: 11400000, guid: 21bafe809424c4d3496849360b20abd5, type: 2}
   - {fileID: 11400000, guid: 130dbc74032de4005a8159679f2f0387, type: 2}
@@ -24899,9 +24900,33 @@ MonoBehaviour:
   - {fileID: 11400000, guid: d4831ec71ef7c4b35bdf444d393478d4, type: 2}
   - {fileID: 11400000, guid: 563865b2f6fca4cf8ba0e3221e9515bc, type: 2}
   - {fileID: 11400000, guid: dfc9216e34a594ccc9d1dd0b962b09b9, type: 2}
-  spawnPoint: []
   camera: {fileID: 1962409915}
   birdState: {fileID: 1989179339}
+  spawnPosition:
+  - {x: -20, y: 1, z: 0}
+  - {x: -9, y: 1, z: 0}
+  - {x: 0, y: -1, z: 0}
+  - {x: 13, y: 1, z: 0}
+  - {x: 22, y: 1, z: 0}
+  - {x: -16, y: -11, z: 0}
+  - {x: -8, y: -9, z: 0}
+  - {x: 0, y: -6, z: 0}
+  - {x: 10, y: -10, z: 0}
+  - {x: 20, y: -13, z: 0}
+  - {x: -16, y: -18, z: 0}
+  - {x: -5, y: -19, z: 0}
+  - {x: 0, y: -19, z: 0}
+  - {x: 9, y: -19, z: 0}
+  - {x: 16, y: -20, z: 0}
+  - {x: -18, y: -28, z: 0}
+  - {x: -9, y: -27, z: 0}
+  - {x: -2, y: -28, z: 0}
+  - {x: 9, y: -28, z: 0}
+  - {x: 17, y: -28, z: 0}
+  - {x: -18, y: -37, z: 0}
+  - {x: -1, y: -37, z: 0}
+  - {x: 9, y: -37, z: 0}
+  - {x: 19, y: -37, z: 0}
 --- !u!114 &1989179339
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -24964,7 +24989,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 2
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 21300000, guid: 4e6ef7eae4f4341beb080be8b863d137, type: 3}
+  m_Sprite: {fileID: -1007744264381440157, guid: 1a7b0af7a45ad4eeabe3d88e4a1b3817, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
   m_FlipX: 0
   m_FlipY: 0
@@ -25002,6 +25027,28 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f39dd2c874b1f43e68f714fcc95a011e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::BirdBreaking
+--- !u!95 &1989179343
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1989179336}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: 139e3e16ac5954761af3e90dae1a868d, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
