@@ -3,14 +3,11 @@ using UnityEngine.InputSystem;
 using UnityEngine.Tilemaps;
 using DG.Tweening;
 using System;
-using UnityEngine.Rendering;
 using System.Linq;
-using UnityEngine.EventSystems;
 using Unity.VisualScripting;
 using Unity.Collections;
 using System.Collections.Generic;
-using Microsoft.Extensions.DependencyInjection;
-using Unity.Mathematics;
+using System.Net.Sockets;
 
 
 public class BirdMoving : MonoBehaviour
@@ -30,8 +27,7 @@ public class BirdMoving : MonoBehaviour
 
     public BirdStateScript birdState;
     private CameraMove cameraState;
-
-    Animator animator;
+    private BirdAnimation birdAnimation;
 
     public List<Vector3Int> spawnPosition = new List<Vector3Int> {
     new Vector3Int(-20, 1, 0), new Vector3Int(-9, 1, 0), new Vector3Int(0, -1, 0), new Vector3Int(13, 1, 0), new Vector3Int(22, 1, 0),
@@ -48,8 +44,7 @@ public class BirdMoving : MonoBehaviour
     {
         birdState = GetComponent<BirdStateScript>();
         cameraState = camera.GetComponent<CameraMove>();
-
-        animator = GetComponent<Animator>();
+        birdAnimation = GetComponent<BirdAnimation>();
     }
 
     void OnMove(InputValue value)
@@ -68,28 +63,25 @@ public class BirdMoving : MonoBehaviour
         // 벽 없을 시 이동
         if (isWall != true)
         {
+            beforeFlyCamera = cameraState.cameraPosition;
             if (offset == new Vector3Int(1, 0, 0))
             {
                 isMoving = true;
-                animator.SetBool("MoveR", true);
                 birdState.AppendMoveDir(BirdStateScript.moveDirection.Right);
             }
             else if (offset == new Vector3Int(-1, 0, 0))
             {
                 isMoving = true;
-                animator.SetBool("MoveL", true);
                 birdState.AppendMoveDir(BirdStateScript.moveDirection.Left);
             }
             else if (offset == new Vector3Int(0, 1, 0))
             {
                 isMoving = true;
-                animator.SetBool("MoveU", true);
                 birdState.AppendMoveDir(BirdStateScript.moveDirection.Up);
             }
             else if (offset == new Vector3Int(0, -1, 0))
             {
                 isMoving = true;
-                animator.SetBool("MoveD", true);
                 birdState.AppendMoveDir(BirdStateScript.moveDirection.Down);
             }
             else
@@ -97,6 +89,7 @@ public class BirdMoving : MonoBehaviour
                 return;
             }
             cameraState.updateCameraState(offset);
+            birdAnimation.Move(offset);
 
             // 일반 이동
             // Debug.Log(groundTilemap.GetCellCenterWorld(cellPos));
@@ -109,6 +102,8 @@ public class BirdMoving : MonoBehaviour
         // 특수 벽일 시 특수 패턴(부수기) / 0~3까지(부서지기)
         if (wallTiles.Contains(WallTilemap.GetTile(cellPos)))
         {
+            birdAnimation.SetHit();
+            birdAnimation.Move(offset);
             int tileIndex = wallTiles.IndexOf((Tile)WallTilemap.GetTile(cellPos));
             if (tileIndex + 1 <= 2)
             {
@@ -122,6 +117,8 @@ public class BirdMoving : MonoBehaviour
         }
         else if (doorTiles.Contains(WallTilemap.GetTile(cellPos)))
         {
+            birdAnimation.SetHit();
+            birdAnimation.Move(offset);
             int tileIndex = doorTiles.IndexOf((Tile)WallTilemap.GetTile(cellPos));
             if (tileIndex + 1 <= 2)
             {
@@ -144,10 +141,9 @@ public class BirdMoving : MonoBehaviour
         Vector3Int nextCellPos = nowCellPos + offset;
         int cnt = 0;
 
-        // 앞칸 하늘 + 날기 커멘드 => 난다~(벽까지)
-        if (SkyTilemap.HasTile(nextCellPos) && birdState.moveDirHistory.Count >= 3 && birdState.moveDirHistory[lastIndex] == birdState.moveDirHistory[lastIndex - 1] && birdState.moveDirHistory[lastIndex] == birdState.moveDirHistory[lastIndex - 2])
+        // 현재칸 하늘 + 날기 커멘드 => 난다~(벽까지)
+        if (SkyTilemap.HasTile(nowCellPos) && birdState.moveDirHistory.Count >= 3 && birdState.moveDirHistory[lastIndex] == birdState.moveDirHistory[lastIndex - 1] && birdState.moveDirHistory[lastIndex] == birdState.moveDirHistory[lastIndex - 2])
         {
-            animator.SetBool("isfly", true);
             Debug.Log("chekeFly - if문 진입");
             birdState.moveDirHistory.Clear();
             //날기 전 카메라 위치 저장
@@ -166,12 +162,14 @@ public class BirdMoving : MonoBehaviour
             DG.Tweening.Sequence seq = DOTween.Sequence();
 
             Vector3Int moveCellPos = nowCellPos + offset;
+            birdAnimation.SetFly(true);
+            SoundManager.Instance.PlaySfx(flyClip);
             // 처음
             seq.Append(transform.DOMove(groundTilemap.GetCellCenterWorld(moveCellPos), 0.25f).SetEase(Ease.InQuad))
                 .AppendCallback(() => cameraState.updateCameraState(offset));
             while (cnt >= 0)
             {
-                //Debug.Log("while에서 애니메이션 추가");
+                Debug.Log("while에서 애니메이션 추가");
                 moveCellPos += offset;
                 seq.Append(transform.DOMove(groundTilemap.GetCellCenterWorld(moveCellPos), 0.15f).SetEase(Ease.Linear))
                     .AppendCallback(() => cameraState.updateCameraState(offset));
@@ -181,7 +179,7 @@ public class BirdMoving : MonoBehaviour
             seq.Append(transform.DOMove(groundTilemap.GetCellCenterWorld(nextCellPos), 0.15f).SetEase(Ease.OutQuad))
                     .OnComplete(() =>
                     {
-                        //Debug.Log("모든 애니메이션 재생 후 워프체크 호출 됨");
+                        Debug.Log("모든 애니메이션 재생 후 워프체크 호출 됨");
                         cameraState.updateCameraState(offset);
                         chekeWarp(nextCellPos, offset);
                     });
@@ -201,11 +199,14 @@ public class BirdMoving : MonoBehaviour
         //Debug.Log("워프체크 호출됨");
         if (birdState.CheckWarp())
         {
+            beforeFlyCamera = cameraState.cameraPosition;
             birdState.moveDirHistory.Clear();
-            if (!WallTilemap.HasTile(nowCellPos + offset * 4))
+            if (!WallTilemap.HasTile(Vector3Int.FloorToInt(gameObject.transform.position) + offset * 4))
             {
                 gameObject.transform.position += offset * 4;
                 for (int i = 0; i < 4; i++) cameraState.updateCameraState(offset);
+
+                SoundManager.Instance.PlaySfx(teleportClip);
             }
             moveEnd();
         }
@@ -224,28 +225,24 @@ public class BirdMoving : MonoBehaviour
         {
             Debug.Log("당신은 죽었습니다.");
             birdState.moveDirHistory.Clear();
+            SoundManager.Instance.PlaySfx(deadClip);
 
-            cameraState.warpCameraState(spawnPosition[cameraState.cameraPosition] - nowCellPos + new Vector3Int(0, -1, 0));
 
             if (beforeFlyCamera >= 0)
             {
-                gameObject.transform.position = groundTilemap.WorldToCell(spawnPosition[beforeFlyCamera]) + new Vector3(0.5f, -0.5f, 0);
+                cameraState.warpCameraState(spawnPosition[beforeFlyCamera] - nowCellPos);
+                gameObject.transform.position = groundTilemap.WorldToCell(spawnPosition[beforeFlyCamera]) + new Vector3(0.5f, 0.5f, 0);
             }
             else
             {
-                gameObject.transform.position = groundTilemap.WorldToCell(spawnPosition[cameraState.cameraPosition]) + new Vector3(0.5f, -0.5f, 0);
+                cameraState.warpCameraState(spawnPosition[cameraState.cameraPosition] - nowCellPos);
+                gameObject.transform.position = groundTilemap.WorldToCell(spawnPosition[cameraState.cameraPosition]) + new Vector3(0.5f, 0.5f, 0);
             }
         }
 
         beforeFlyCamera = -1;
         isMoving = false;
-
-        animator.SetBool("MoveD", false);
-        animator.SetBool("MoveU", false);
-        animator.SetBool("MoveL", false);
-        animator.SetBool("MoveR", false);
-        animator.SetBool("isWall", false);
-        animator.SetBool("isfly", false);
+        birdAnimation.SetFly(false);
     }
 
 

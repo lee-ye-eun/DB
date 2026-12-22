@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using Unity.InferenceEngine.Tokenization.Normalizers;
-using Unity.InferenceEngine.Tokenization.Truncators;
 using UnityEngine;
 
 public class BirdStateScript : MonoBehaviour

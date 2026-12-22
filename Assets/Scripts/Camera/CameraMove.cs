@@ -1,12 +1,21 @@
-using System.Numerics;
-using Unity.VisualScripting;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class CameraMove : MonoBehaviour
 {
+    public Camera thisCamera;
+    public Camera mapCamera;
     public int cameraPosition = 2;
     public int horizon = 0;
     public int vertical = 0;
+
+    public List<int> positionHistory = new List<int>();
+    public int[] clearRecipe = { 12, 13, 14, 19, 24, 23, 22, 17, 12 };
+
+    void Awake()
+    {
+        thisCamera = GetComponent<Camera>();
+    }
 
     void Start()
     {
@@ -32,6 +41,16 @@ public class CameraMove : MonoBehaviour
         {
             vertical--;
         }
+        if (cameraPosition == 20 && horizon == 0 && vertical == 0)
+        {
+            mapCamera.enabled = true;
+            thisCamera.enabled = false;
+        }
+        else
+        {
+            mapCamera.enabled = false;
+            thisCamera.enabled = true;
+        }
 
         Debug.Log($"horizon: {horizon}, vertical: {vertical}");
         OnMoveCamera();
@@ -47,6 +66,21 @@ public class CameraMove : MonoBehaviour
         }
     }
 
+    private void AddPositionHistory(int pos)
+    {
+        if (clearRecipe[positionHistory.Count] != pos)
+        {
+            positionHistory.Clear();
+            return;
+        }
+        positionHistory.Add(pos);
+
+        if (clearRecipe.Length == positionHistory.Count)
+        {
+            Debug.Log("클리어");
+        }
+    }
+
     public void OnMoveCamera()
     {
         Debug.Log($"카메라 움직이기 호출  |  horizon: {horizon}, vertical: {vertical}");
@@ -54,15 +88,17 @@ public class CameraMove : MonoBehaviour
         {
             case >= 5:
                 Debug.Log("카메라 오른쪽으로 이동");
-                gameObject.transform.position += new UnityEngine.Vector3(9f, 0, 0);
+                gameObject.transform.position += new Vector3(9f, 0, 0);
                 horizon -= 9;
                 cameraPosition++;
+                AddPositionHistory(cameraPosition);
                 break;
             case <= -5:
                 Debug.Log("카메라 왼쪽으로 이동");
-                gameObject.transform.position += new UnityEngine.Vector3(-9f, 0, 0);
+                gameObject.transform.position += new Vector3(-9f, 0, 0);
                 horizon += 9;
                 cameraPosition--;
+                AddPositionHistory(cameraPosition);
                 break;
         }
 
@@ -70,15 +106,17 @@ public class CameraMove : MonoBehaviour
         {
             case >= 5:
                 Debug.Log("카메라 위로 이동");
-                gameObject.transform.position += new UnityEngine.Vector3(0, 9f, 0);
+                gameObject.transform.position += new Vector3(0, 9f, 0);
                 vertical -= 9;
                 if (cameraPosition >= 5) cameraPosition -= 5;
+                AddPositionHistory(cameraPosition);
                 break;
             case <= -5:
                 Debug.Log("카메라 아래로 이동");
-                gameObject.transform.position += new UnityEngine.Vector3(0, -9f, 0);
+                gameObject.transform.position += new Vector3(0, -9f, 0);
                 vertical += 9;
                 if (cameraPosition <= 19) cameraPosition += 5;
+                AddPositionHistory(cameraPosition);
                 break;
         }
         Debug.Log($"카메라 움직이기 호출 종료  |  horizon: {horizon}, vertical: {vertical}");

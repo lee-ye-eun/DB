@@ -29,6 +29,7 @@ public class SoundManager : MonoBehaviour
         {
             instance = this;
             DontDestroyOnLoad(gameObject);
+            Init();
         }
         else
         {
@@ -44,6 +45,7 @@ public class SoundManager : MonoBehaviour
         bgmPlayer.playOnAwake = false;
         bgmPlayer.loop = true;
         bgmPlayer.clip = bgmClip;
+        bgmPlayer.Play();
 
         GameObject sfxObject = new GameObject("SFXPlayer");
         sfxObject.transform.parent = transform;
