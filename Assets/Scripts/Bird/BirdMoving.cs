@@ -38,6 +38,10 @@ public class BirdMoving : MonoBehaviour
     new Vector3Int(-18, -28, 0), new Vector3Int(-9, -27, 0), new Vector3Int(-2, -28, 0), new Vector3Int(9, -28, 0), new Vector3Int(17, -28, 0),
     new Vector3Int(-18, -37, 0), new Vector3Int(-18, -37, 0), new Vector3Int(-1, -37, 0), new Vector3Int(9, -37, 0), new Vector3Int(19, -37, 0) };
 
+    public AudioClip flyClip;
+    public AudioClip teleportClip;
+    public AudioClip deadClip;
+
     void Start()
     {
         birdState = GetComponent<BirdStateScript>();
